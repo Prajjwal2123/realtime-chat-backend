@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Realtime Chat</title>
+</head>
+<body>
+
+<h2>Realtime Chat</h2>
+
+<input id="messageInput" placeholder="Type message..." />
+<button onclick="sendMessage()">Send</button>
+
+<ul id="messages"></ul>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+const USER_ID = "PASTE_YOUR_USER_ID";
+const RECEIVER_ID = "PASTE_YOUR_USER_ID";
+
+const socket = io("http://localhost:3000");
+
+const messagesList = document.getElementById("messages");
+
+function addMessage(msg){
+  const li = document.createElement("li");
+  li.innerText = msg.content;
+  messagesList.appendChild(li);
+}
+
+socket.on("connect", () => {
+  socket.emit("join", USER_ID);
+});
+
+socket.on("receiveMessage", (msg) => {
+  addMessage(msg);
+});
+
+function sendMessage(){
+
+  const input = document.getElementById("messageInput");
+
+  const msg = {
+    senderId: USER_ID,
+    receiverId: RECEIVER_ID,
+    content: input.value
+  };
+
+  socket.emit("sendMessage", msg);
+
+  input.value = "";
+}
+
+
+// LOAD OLD MESSAGES
+fetch(`http://localhost:3000/api/messages/${USER_ID}/${RECEIVER_ID}`)
+.then(res => res.json())
+.then(data => {
+  data.forEach(addMessage);
+});
+
+</script>
+
+</body>
+</html>

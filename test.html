@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<input id="msg" placeholder="Enter message">
+<button onclick="send()">Send</button>
+
+<ul id="messages"></ul>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+const socket = io("http://localhost:3000");
+
+socket.on("receiveMessage", (data) => {
+  const li = document.createElement("li");
+  li.innerText = data.content;
+  document.getElementById("messages").appendChild(li);
+});
+
+function send(){
+  const msg = document.getElementById("msg").value;
+
+  socket.emit("sendMessage", {
+    senderId: "6987103a769f26200d73efbe",
+    receiverId: "6987103a769f26200d73efbe",
+    content: msg
+  });
+}
+</script>
+
+</body>
+</html>

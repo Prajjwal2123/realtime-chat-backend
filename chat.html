@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Realtime Chat</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    #chatBox {
+      width: 400px;
+      height: 400px;
+      border: 1px solid #ccc;
+      background: white;
+      overflow-y: scroll;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 300px;
+    }
+
+    button {
+      padding: 10px;
+    }
+
+    .msg {
+      margin: 5px 0;
+      padding: 5px;
+      background: #e3f2fd;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🚀 Realtime Chat</h2>
+
+<label>Your User ID:</label><br>
+<input id="userId" placeholder="Enter your MongoDB user id"><br>
+
+<label>Receiver ID:</label><br>
+<input id="receiverId" placeholder="Enter receiver id"><br>
+
+<button onclick="connect()">Connect</button>
+
+<hr>
+
+<div id="chatBox"></div>
+
+<input id="messageInput" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+
+let socket;
+
+function connect() {
+
+  const userId = document.getElementById("userId").value;
+
+  socket = io("http://localhost:3000");
+
+  socket.on("connect", () => {
+
+    console.log("Connected");
+
+    socket.emit("join", userId);
+
+  });
+
+  socket.on("receiveMessage", (msg) => {
+
+    const div = document.createElement("div");
+    div.className = "msg";
+    div.innerText =
+      msg.senderId + ": " + msg.content;
+
+    document.getElementById("chatBox").appendChild(div);
+
+  });
+
+}
+
+function sendMessage() {
+
+  const senderId =
+    document.getElementById("userId").value;
+
+  const receiverId =
+    document.getElementById("receiverId").value;
+
+  const content =
+    document.getElementById("messageInput").value;
+
+  socket.emit("sendMessage", {
+    senderId,
+    receiverId,
+    content
+  });
+
+}
+
+</script>
+
+</body>
+</html>
